@@ -86,7 +86,22 @@ a { color: inherit; }
 .nav-link:hover { background: #f5f8f5; color: var(--ink); }
 .nav-link-active, .nav-link-active:hover { background: #eaf3ec; color: #326449; font-weight: 680; }
 .nav-active-dot { width: 5px; height: 5px; margin-left: auto; border-radius: 50%; background: #3b7756; }
-.sidebar-bottom { margin-top: auto; }
+.sidebar-bottom { margin-top: auto; padding-top: 12px; }
+.sidebar { overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+.sidebar > *, .sidebar-bottom > *, .sidebar-nav > *, .nav-link { flex-shrink: 0; }
+.sidebar-nav > div { flex-shrink: 0; }
+@media (max-height: 860px) {
+  .sidebar { padding-top: 20px; padding-bottom: 12px; }
+  .sidebar-caption { margin-top: 22px; }
+  .nav-section-label { margin-top: 14px; margin-bottom: 6px; }
+  .nav-link { min-height: 38px; }
+  .sidebar-tip { display: none; }
+  .sidebar-footer { margin-top: 10px; }
+}
+@media (max-height: 640px) {
+  .sidebar-footer { display: none; }
+  .nav-link { min-height: 34px; }
+}
 .sidebar-tip { margin: 10px 0 18px; padding: 15px 13px 14px; border: 1px solid #e8eee8; border-radius: 12px; background: #f8faf8; }
 .tip-icon { display: grid; width: 30px; height: 30px; margin-bottom: 11px; place-items: center; border-radius: 9px; background: #e5efe7; color: #3e7657; }
 .sidebar-tip p { margin: 0 0 4px; color: #32473a; font-size: 12px; font-weight: 680; }

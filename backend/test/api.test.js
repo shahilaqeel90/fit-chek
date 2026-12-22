@@ -37,6 +37,10 @@ test('FitTrack API persists records and isolates users across all endpoints', as
     assert.equal(health.response.status, 200);
     assert.equal(health.data.status, 'ok');
     assert.equal(health.response.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    const loopback = await request('/health', { origin: 'http://127.0.0.1:5173' });
+    assert.equal(loopback.response.headers.get('access-control-allow-origin'), 'http://127.0.0.1:5173');
+    const stranger = await request('/health', { origin: 'https://example.com' });
+    assert.equal(stranger.response.headers.get('access-control-allow-origin'), null);
     assert.equal((await request('/dashboard')).response.status, 401);
     assert.equal((await request('/auth/register', {
       method: 'POST',

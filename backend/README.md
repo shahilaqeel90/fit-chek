@@ -1,4 +1,15 @@
-# FitTrack backend
+# FitTrack
+
+## Quick start (easiest)
+
+Windows: double-click `start.bat` in the project folder.
+Mac/Linux: run `bash start.sh`.
+
+It installs packages, builds the frontend and starts everything on one address: **http://localhost:5000**. Keep that window open while using the app. No second terminal is needed.
+
+(For development with live reload you can still run `npm start` in `backend` and `npm run dev` in `frontend`, then open http://localhost:5173; the frontend forwards `/api` to the backend automatically.)
+
+## Backend details
 
 Express API for the existing FitTrack React frontend. Records are stored in SQLite at `data/fittrack.sqlite` by default.
 
@@ -69,3 +80,10 @@ npm test
 ```
 
 The integration test runs against a temporary SQLite database and checks registration, login, protected access, CRUD routes, filtering, user data isolation, CORS and persistence after reopening the database.
+
+## Troubleshooting
+
+- "Unable to reach the FitTrack API": start the backend first (`npm start` inside `backend`) and check that `http://localhost:5000/api/health` returns `{"status":"ok"}`.
+- The API now accepts the frontend from `localhost`, `127.0.0.1` and local network addresses (for example the Vite "Network" URL). For any other origin, add it to `CORS_ORIGIN` in `backend/.env`.
+- If port 5000 is already used, change `PORT` in `backend/.env` and set `VITE_API_URL=http://localhost:<port>/api` for the frontend.
+- If you see login errors after resetting the database, the app now clears the old session automatically; just log in or register again.

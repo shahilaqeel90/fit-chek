@@ -1,3 +1,5 @@
+const path = require('node:path');
+const fs = require('node:fs');
 const express = require('express');
 const cors = require('cors');
 const { createAuthMiddleware } = require('./middleware/auth');
@@ -11,6 +13,18 @@ const { router: dashboardRouter } = require('./routes/dashboard');
 const { router: progressRouter } = require('./routes/progress');
 const { router: historyRouter } = require('./routes/history');
 
+const localOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+
+function corsOriginCheck(allowedOrigins) {
+  return (origin, callback) => {
+    const allowed = !origin
+      || allowedOrigins.includes('*')
+      || allowedOrigins.includes(origin)
+      || localOriginPattern.test(origin);
+    callback(null, allowed);
+  };
+}
+
 function createApp({ db, jwtSecret, corsOrigins = ['http://localhost:5173'] }) {
   if (!db) throw new Error('A SQLite database connection is required.');
   if (!jwtSecret || jwtSecret.length < 32) {
@@ -20,7 +34,7 @@ function createApp({ db, jwtSecret, corsOrigins = ['http://localhost:5173'] }) {
   const app = express();
   app.locals.db = db;
   app.locals.jwtSecret = jwtSecret;
-  app.use(cors({ origin: corsOrigins }));
+  app.use(cors({ origin: corsOriginCheck(corsOrigins) }));
   app.use(express.json({ limit: '1mb' }));
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRouter);
@@ -36,7 +50,15 @@ function createApp({ db, jwtSecret, corsOrigins = ['http://localhost:5173'] }) {
   app.use('/api', progressRouter);
   app.use('/api', historyRouter);
 
-  app.use((req, res) => res.status(404).json({ message: 'API route not found.' }));
+  app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found.' }));
+
+  // Serve the built React app (frontend/dist) from the same port, so no CORS or host issues.
+  const distPath = path.resolve(__dirname, '..', '..', 'frontend', 'dist');
+  if (fs.existsSync(path.join(distPath, 'index.html'))) {
+    app.use(express.static(distPath));
+    app.get(/^(?!\/api).*/, (req, res) => res.sendFile(path.join(distPath, 'index.html')));
+  }
+
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
     if (error.status) return res.status(error.status).json({ message: error.message });
